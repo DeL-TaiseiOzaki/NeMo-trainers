@@ -1,0 +1,7 @@
+# Base model configuration: Llama-3-8B
+policy:
+  model_name: meta-llama/Meta-Llama-3-8B-Instruct
+  precision: bfloat16
+  train_global_batch_size: 128
+  train_micro_batch_size: 1
+  sequence_length: 4096

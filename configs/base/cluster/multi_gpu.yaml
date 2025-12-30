@@ -1,0 +1,5 @@
+# Multi-GPU single node cluster configuration
+cluster:
+  num_nodes: 1
+  gpus_per_node: 8
+  backend: dtensor  # or megatron

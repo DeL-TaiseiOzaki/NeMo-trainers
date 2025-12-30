@@ -1,0 +1,5 @@
+# Single GPU cluster configuration
+cluster:
+  num_nodes: 1
+  gpus_per_node: 1
+  backend: dtensor  # or megatron

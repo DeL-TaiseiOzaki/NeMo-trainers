@@ -1,0 +1,33 @@
+# General evaluation benchmark configuration
+# Using NeMo Evaluator
+
+evaluation:
+  name: general-benchmarks
+
+# Model to evaluate
+model:
+  checkpoint: null  # Override via CLI
+  backend: vllm
+
+# Benchmarks to run
+benchmarks:
+  - name: mmlu
+    harness: lm_evaluation_harness
+    num_fewshot: 5
+
+  - name: mmlu_pro
+    harness: lm_evaluation_harness
+    num_fewshot: 5
+
+  - name: gpqa
+    harness: lm_evaluation_harness
+    num_fewshot: 0
+
+  - name: hellaswag
+    harness: lm_evaluation_harness
+    num_fewshot: 10
+
+# Output settings
+output:
+  save_dir: outputs/results/general_eval
+  format: json

@@ -1,0 +1,31 @@
+# Math evaluation benchmark configuration
+# Using NeMo Evaluator
+
+evaluation:
+  name: math-benchmarks
+
+# Model to evaluate
+model:
+  checkpoint: null  # Override via CLI or set path here
+  backend: vllm
+
+# Benchmarks to run
+benchmarks:
+  - name: gsm8k
+    harness: lm_evaluation_harness
+    num_fewshot: 5
+
+  - name: math
+    harness: lm_evaluation_harness
+    num_fewshot: 4
+
+  - name: aime_2024
+    harness: nemo_skills
+    config:
+      temperature: 0.0
+      max_tokens: 2048
+
+# Output settings
+output:
+  save_dir: outputs/results/math_eval
+  format: json
