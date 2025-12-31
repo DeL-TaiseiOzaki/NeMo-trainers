@@ -1,0 +1,127 @@
+# DPO training configuration
+# Model: Llama-3-8B-Instruct
+# Dataset: HelpSteer3
+#
+# Prerequisites:
+#   ./scripts/prepare_data.sh nvidia/HelpSteer3
+#
+# Usage:
+#   uv run trainer.py --config configs/dpo_llama3_8b_helpsteer.yaml
+
+# Algorithm identifier
+algorithm: dpo
+
+# Backend: dtensor (FSDP2) or megatron (Megatron-Core)
+backend: dtensor
+
+# DPO Algorithm Configuration
+dpo:
+  max_num_epochs: 1
+  max_num_steps: 10000
+  val_period: 500
+  val_at_start: true
+  seed: 42
+  beta: 0.1  # DPO temperature parameter
+
+# Loss function settings
+loss_fn:
+  reference_policy_kl_penalty: 0.0
+  use_importance_sampling_correction: false
+
+# Checkpointing
+checkpointing:
+  enabled: true
+  checkpoint_dir: "outputs/checkpoints/dpo_llama3_8b"
+  metric_name: "val:accuracy"
+  higher_is_better: true
+  keep_top_k: 3
+  save_period: 1000
+
+# Policy (Model) Configuration
+policy:
+  model_name: "meta-llama/Meta-Llama-3-8B-Instruct"
+  tokenizer:
+    name: ${policy.model_name}
+  train_global_batch_size: 64
+  train_micro_batch_size: 1
+  logprob_batch_size: 2
+  max_total_sequence_length: 2048
+  precision: "bfloat16"
+  max_grad_norm: 1.0
+
+  # DTensor configuration (PyTorch native distributed)
+  dtensor_cfg:
+    _v2: true
+    enabled: true
+    cpu_offload: false
+    sequence_parallel: false
+    activation_checkpointing: true
+    tensor_parallel_size: 1
+    context_parallel_size: 1
+
+  # Megatron configuration (disabled)
+  megatron_cfg:
+    enabled: false
+
+  # Sequence packing for better throughput
+  sequence_packing:
+    enabled: true
+    train_mb_tokens: ${mul:${policy.max_total_sequence_length}, ${policy.train_micro_batch_size}}
+    logprob_mb_tokens: ${mul:${policy.max_total_sequence_length}, ${policy.logprob_batch_size}}
+    algorithm: "modified_first_fit_decreasing"
+    sequence_length_round: 64
+
+  # Optimizer
+  optimizer:
+    name: "torch.optim.AdamW"
+    kwargs:
+      lr: 5.0e-7
+      weight_decay: 0.01
+      betas: [0.9, 0.999]
+      eps: 1e-8
+      foreach: false
+      fused: false
+
+  # Learning rate scheduler
+  scheduler:
+    - name: "torch.optim.lr_scheduler.LinearLR"
+      kwargs:
+        start_factor: 0.1
+        end_factor: 1.0
+        total_iters: 100
+    - name: "torch.optim.lr_scheduler.CosineAnnealingLR"
+      kwargs:
+        T_max: 10000
+        eta_min: 5.0e-8
+    - milestones: [100]
+
+# Data configuration
+# NOTE: Data must be prepared locally before training
+#   ./scripts/prepare_data.sh nvidia/HelpSteer3
+data:
+  max_input_seq_length: ${policy.max_total_sequence_length}
+  shuffle: true
+  num_workers: 4
+  processor: "dpo_data_processor"
+  # Local dataset path (JSONL format, prepared by scripts/prepare_data.sh)
+  dataset_path: "data/datasets/helpsteer3/train.jsonl"
+  # Validation dataset (optional)
+  val_dataset_path: "data/datasets/helpsteer3/validation.jsonl"
+  # System prompt (uses tokenizer's built-in chat template)
+  system_prompt: "You are a helpful, harmless, and honest AI assistant."
+
+# Logger configuration
+logger:
+  log_dir: "outputs/logs"
+  num_val_samples_to_print: 5
+  wandb_enabled: true
+  tensorboard_enabled: false
+  monitor_gpus: true
+  wandb:
+    project: "nemo-trainers"
+    name: "dpo-llama3-8b-helpsteer"
+
+# Cluster configuration
+cluster:
+  gpus_per_node: 8
+  num_nodes: 1

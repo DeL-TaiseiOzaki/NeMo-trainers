@@ -1,7 +1,7 @@
 [project]
 name = "nemo-trainers"
 version = "0.1.0"
-description = "Post-training framework based on NeMo RL and Megatron-Bridge"
+description = "LLM training framework using NeMo RL, AutoModel, and Megatron-Bridge as submodules"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
@@ -12,26 +12,31 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "ruff>=0.14.10",
-    "pytest>=8.0",
-    "pytest-cov>=4.0",
+]
+eval = [
+    "nemo-evaluator-launcher",
+]
+megatron = [
+    "nvidia-cudnn-cu12>=9.1.0",
 ]
 
-# NeMo Framework dependencies (install separately due to CUDA requirements)
-# See: https://github.com/NVIDIA-NeMo/RL
-# pip install nemo-rl
+# NeMo Framework tools are included as git submodules:
+#   - nemo-rl/           : Post-training (GRPO, DPO, SFT, RM)
+#   - nemo-automodel/    : Pre-training and SFT with DTensor
+#   - megatron-bridge/   : Pre-training with Megatron Core + checkpoint conversion
 #
-# See: https://github.com/NVIDIA-NeMo/Megatron-Bridge
-# pip install megatron-bridge
+# Setup:
+#   git submodule update --init --recursive
 #
-# See: https://github.com/NVIDIA-NeMo/Evaluator
-# pip install nemo-evaluator-launcher
+# Each submodule has its own virtual environment managed by uv.
+# Use ./scripts/train.sh to run training with the appropriate submodule.
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/nemo_trainers"]
+packages = ["nemo-trainers"]
 
 [tool.ruff]
 line-length = 100
@@ -42,8 +47,5 @@ select = ["E", "F", "I", "N", "W", "UP"]
 ignore = ["E501"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["nemo_trainers"]
+known-first-party = ["nemo-trainers"]
 
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-python_files = ["test_*.py"]

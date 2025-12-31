@@ -1,0 +1,85 @@
+# Pre-training configuration (Megatron backend)
+# Model: Llama-3-8B
+# Backend: Megatron-Bridge (Megatron-Core)
+#
+# Prerequisites:
+#   Prepare pre-training data in Megatron format
+#   source scripts/setup_env.sh  # Setup cuDNN environment
+#
+# Usage:
+#   uv run trainer.py --config configs/pretrain_llama3_8b_megatron.yaml
+
+# Algorithm identifier
+algorithm: pretrain
+
+# Backend: dtensor (FSDP2) or megatron (Megatron-Core)
+backend: megatron
+
+# Pre-training Configuration
+pretrain:
+  max_num_epochs: 1
+  max_num_steps: 10000
+  seed: 1234
+
+# Checkpointing
+checkpointing:
+  enabled: true
+  checkpoint_dir: "outputs/checkpoints/pretrain_llama3_8b_megatron"
+  save_period: 500
+
+# Policy (Model) Configuration
+policy:
+  model_name: "meta-llama/Meta-Llama-3-8B"
+  tokenizer:
+    name: ${policy.model_name}
+  train_global_batch_size: 256
+  train_micro_batch_size: 2
+  max_total_sequence_length: 4096
+  precision: "bfloat16"
+  max_grad_norm: 1.0
+
+  # DTensor/Megatron parallelism configuration
+  dtensor_cfg:
+    enabled: true
+    tensor_parallel_size: 1
+    context_parallel_size: 1
+    pipeline_parallel_size: 1
+    sequence_parallel: false
+
+  # Optimizer
+  optimizer:
+    name: "torch.optim.AdamW"
+    kwargs:
+      lr: 3.0e-4
+      weight_decay: 0.1
+      betas: [0.9, 0.95]
+      eps: 1e-8
+
+  # Learning rate scheduler
+  scheduler:
+    warmup_iters: 100
+    decay_style: "cosine"
+    min_lr: 3.0e-5
+
+# Data configuration
+data:
+  max_input_seq_length: ${policy.max_total_sequence_length}
+  shuffle: true
+  num_workers: 4
+  # Data path (Megatron format recommended)
+  dataset_path: "data/datasets/fineweb/train"
+
+# Logger configuration
+logger:
+  log_dir: "outputs/logs"
+  log_interval: 10
+  wandb_enabled: true
+  tensorboard_enabled: true
+  wandb:
+    project: "nemo-trainers"
+    name: "pretrain-llama3-8b-megatron"
+
+# Cluster configuration
+cluster:
+  gpus_per_node: 8
+  num_nodes: 1

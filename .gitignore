@@ -14,6 +14,14 @@ wheels/
 venv/
 ENV/
 
+# Submodule virtual environments
+nemo-rl/.venv/
+nemo-automodel/.venv/
+megatron-bridge/.venv/
+
+# NFS temp files
+.nfs*
+
 # IDE
 .idea/
 .vscode/
@@ -33,6 +41,10 @@ outputs/
 *.ckpt
 *.pt
 *.safetensors
+
+# Data (downloaded datasets and cache)
+data/datasets/
+data/cache/
 
 # Logs
 *.log

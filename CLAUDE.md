@@ -63,18 +63,17 @@ mypy src/
 ## ディレクトリ構造
 
 ```
+configs/           # 設定ファイル（フラット構造）
+                   # 命名規則: {category}_{subcategory}_{name}.yaml
+                   # 例: base_models_llama3_8b.yaml, sft_llama3_8b.yaml
+                   # system_promptはYAML内にインラインで記述
+                   # chat templateはtokenizerの組み込みを使用
+
 src/
-├── agents/        # エージェント実装
-├── llm/           # LLMラッパー・クライアント
-├── tools/         # ツール定義
-├── prompts/       # プロンプトテンプレート
-└── utils/         # ユーティリティ
+└── nemo_trainers/ # トレーナー実装
 
-docs/
-└── libraries/     # ライブラリごとのドキュメント
-
-tests/
-└── ...
+scripts/           # 実行スクリプト
+tests/             # テスト
 ```
 
 ## 注意事項

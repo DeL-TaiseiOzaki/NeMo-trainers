@@ -1,0 +1,79 @@
+# Pre-training configuration (DTensor backend)
+# Model: Llama-3-8B
+# Backend: NeMo AutoModel (FSDP2/DTensor)
+#
+# Prerequisites:
+#   Prepare pre-training data in binary shard format or HF dataset
+#
+# Usage:
+#   uv run trainer.py --config configs/pretrain_llama3_8b_dtensor.yaml
+
+# Algorithm identifier
+algorithm: pretrain
+
+# Backend: dtensor (FSDP2) or megatron (Megatron-Core)
+backend: dtensor
+
+# Pre-training Configuration
+pretrain:
+  max_num_epochs: 1
+  max_num_steps: 10000
+  seed: 42
+
+# Checkpointing
+checkpointing:
+  enabled: true
+  checkpoint_dir: "outputs/checkpoints/pretrain_llama3_8b_dtensor"
+  save_period: 1000
+
+# Policy (Model) Configuration
+policy:
+  model_name: "meta-llama/Meta-Llama-3-8B"
+  tokenizer:
+    name: ${policy.model_name}
+  train_global_batch_size: 64
+  train_micro_batch_size: 1
+  max_total_sequence_length: 4096
+  precision: "bfloat16"
+  max_grad_norm: 1.0
+
+  # DTensor configuration (FSDP2)
+  dtensor_cfg:
+    enabled: true
+    tensor_parallel_size: 1
+    context_parallel_size: 1
+    sequence_parallel: false
+
+  # Optimizer
+  optimizer:
+    name: "torch.optim.AdamW"
+    kwargs:
+      lr: 1.0e-4
+      weight_decay: 0.1
+      betas: [0.9, 0.95]
+      eps: 1e-8
+
+# Data configuration
+data:
+  max_input_seq_length: ${policy.max_total_sequence_length}
+  shuffle: true
+  num_workers: 4
+  # Local dataset path (binary shards or HF dataset)
+  # For binary shards: "data/datasets/fineweb/*.bin"
+  # For HF format: "data/datasets/fineweb/train.jsonl"
+  dataset_path: "data/datasets/fineweb/train.jsonl"
+
+# Logger configuration
+logger:
+  log_dir: "outputs/logs"
+  wandb_enabled: true
+  tensorboard_enabled: false
+  monitor_gpus: true
+  wandb:
+    project: "nemo-trainers"
+    name: "pretrain-llama3-8b-dtensor"
+
+# Cluster configuration
+cluster:
+  gpus_per_node: 8
+  num_nodes: 1

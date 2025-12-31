@@ -1,0 +1,9 @@
+[submodule "nemo-rl"]
+	path = submodules/nemo-rl
+	url = https://github.com/NVIDIA-NeMo/RL.git
+[submodule "nemo-automodel"]
+	path = submodules/nemo-automodel
+	url = https://github.com/NVIDIA-NeMo/Automodel.git
+[submodule "megatron-bridge"]
+	path = submodules/megatron-bridge
+	url = https://github.com/NVIDIA-NeMo/Megatron-Bridge.git

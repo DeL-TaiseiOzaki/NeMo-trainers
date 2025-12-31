@@ -1,0 +1,190 @@
+# GRPO training configuration for math reasoning
+# Model: Qwen2.5-1.5B
+# Dataset: OpenMathInstruct-2
+#
+# Prerequisites:
+#   ./scripts/prepare_data.sh nvidia/OpenMathInstruct-2
+#
+# Usage:
+#   uv run trainer.py --config configs/grpo_qwen2.5_1.5b_math.yaml
+
+# Algorithm identifier
+algorithm: grpo
+
+# Backend: dtensor (FSDP2) or megatron (Megatron-Core)
+backend: dtensor
+
+# GRPO Algorithm Configuration
+grpo:
+  num_prompts_per_step: 32
+  num_generations_per_prompt: 16
+  max_rollout_turns: 1
+  max_num_epochs: 1
+  max_num_steps: 100000
+  normalize_rewards: true
+  use_leave_one_out_baseline: true
+  val_period: 500
+  val_at_start: false
+  overlong_filtering: false
+  max_val_samples: 256
+  val_batch_size: 256
+  seed: 42
+  use_dynamic_sampling: false
+  batch_multiplier: 1
+  reward_shaping:
+    enabled: false
+  reward_scaling:
+    enabled: false
+  async_grpo:
+    enabled: false
+
+# Loss function settings
+loss_fn:
+  reference_policy_kl_penalty: 0.01
+  reference_policy_kl_type: "k3"
+  kl_input_clamp_value: 20.0
+  kl_output_clamp_value: 10.0
+  ratio_clip_min: 0.2
+  ratio_clip_max: 0.2
+  ratio_clip_c: null
+  use_on_policy_kl_approximation: false
+  use_importance_sampling_correction: false
+  token_level_loss: true
+  force_on_policy_ratio: false
+
+# Checkpointing
+checkpointing:
+  enabled: true
+  checkpoint_dir: "outputs/checkpoints/grpo_qwen_math"
+  metric_name: "val:accuracy"
+  higher_is_better: true
+  keep_top_k: 3
+  save_period: 1000
+  model_save_format: "safetensors"
+
+# Policy (Model) Configuration
+policy:
+  model_name: "Qwen/Qwen2.5-1.5B"
+  tokenizer:
+    name: ${policy.model_name}
+  train_global_batch_size: 512
+  train_micro_batch_size: 4
+  generation_batch_size: 32
+  logprob_batch_size: 4
+  max_total_sequence_length: 2048
+  precision: "bfloat16"
+  max_grad_norm: 1.0
+
+  # DTensor configuration (PyTorch native distributed)
+  dtensor_cfg:
+    _v2: true
+    enabled: true
+    cpu_offload: false
+    sequence_parallel: false
+    activation_checkpointing: false
+    tensor_parallel_size: 1
+    context_parallel_size: 1
+
+  # Megatron configuration (disabled by default)
+  megatron_cfg:
+    enabled: false
+
+  # Sequence packing for better throughput
+  sequence_packing:
+    enabled: true
+    train_mb_tokens: ${mul:${policy.max_total_sequence_length}, ${policy.train_micro_batch_size}}
+    logprob_mb_tokens: ${mul:${policy.max_total_sequence_length}, ${policy.logprob_batch_size}}
+    algorithm: "modified_first_fit_decreasing"
+    sequence_length_round: 64
+
+  # Optimizer
+  optimizer:
+    name: "torch.optim.AdamW"
+    kwargs:
+      lr: 5.0e-6
+      weight_decay: 0.01
+      betas: [0.9, 0.999]
+      eps: 1e-8
+      foreach: false
+      fused: false
+
+  # Learning rate scheduler
+  scheduler:
+    - name: "torch.optim.lr_scheduler.LinearLR"
+      kwargs:
+        start_factor: 0.1
+        end_factor: 1.0
+        total_iters: 50
+    - name: "torch.optim.lr_scheduler.ConstantLR"
+      kwargs:
+        factor: 1.0
+        total_iters: 10000000000
+    - milestones: [50]
+
+  # Generation settings (vLLM)
+  generation:
+    backend: "vllm"
+    max_new_tokens: ${policy.max_total_sequence_length}
+    temperature: 1.0
+    top_p: 1.0
+    top_k: null
+    vllm_cfg:
+      async_engine: false
+      precision: ${policy.precision}
+      kv_cache_dtype: "auto"
+      tensor_parallel_size: 1
+      pipeline_parallel_size: 1
+      gpu_memory_utilization: 0.6
+      max_model_len: ${policy.max_total_sequence_length}
+      enforce_eager: false
+      enable_vllm_metrics_logger: true
+    colocated:
+      enabled: true
+
+# Data configuration
+# NOTE: Data must be prepared locally before training
+#   ./scripts/prepare_data.sh nvidia/OpenMathInstruct-2
+data:
+  max_input_seq_length: ${policy.max_total_sequence_length}
+  # System prompt (uses tokenizer's built-in chat template)
+  system_prompt: |
+    You are a helpful assistant that solves math problems step by step.
+
+    When given a math problem:
+    1. Read the problem carefully
+    2. Identify what is being asked
+    3. Break down the problem into smaller steps
+    4. Show your work for each step
+    5. Clearly state your final answer
+
+    Always put your final answer in the format: \boxed{answer}
+  shuffle: true
+  num_workers: 1
+  processor: "math_hf_data_processor"
+  env_name: "math"
+  # Local dataset path (JSONL format, prepared by scripts/prepare_data.sh)
+  dataset_path: "data/datasets/openmathinstruct2/train.jsonl"
+  # Validation dataset (optional)
+  val_dataset_path: "data/datasets/openmathinstruct2/validation.jsonl"
+
+# Environment configuration
+env:
+  math:
+    num_workers: 8
+    math_verify_impl: "hf_math_verify"
+
+# Logger configuration
+logger:
+  log_dir: "outputs/logs"
+  num_val_samples_to_print: 5
+  wandb_enabled: true
+  tensorboard_enabled: false
+  monitor_gpus: true
+  wandb:
+    project: "nemo-trainers"
+    name: "grpo-qwen2.5-1.5b-math"
+
+# Cluster configuration
+cluster:
+  gpus_per_node: 8
+  num_nodes: 1
