@@ -17,8 +17,52 @@ cd nemo-trainers
 # Or if already cloned:
 git submodule update --init --recursive
 
+# Create virtual environment
+uv venv
+
+# Activate environment (sets CUDA/cuDNN paths)
+source .venv/bin/activate
+
 # Install dependencies
-uv sync
+uv sync --all-extras
+```
+
+## Environment Setup (CUDA/cuDNN)
+
+The `.venv/bin/activate` script automatically configures CUDA environment variables required for building NeMo components (TransformerEngine, Megatron-Core, etc.).
+
+### Required Environment Variables
+
+| Variable | Description | Default Path |
+|----------|-------------|--------------|
+| `CUDA_HOME` | CUDA Toolkit root | `/usr/local/cuda-12.8` |
+| `CUDNN_PATH` | cuDNN installation root | `/usr` |
+| `CUDNN_INCLUDE_DIR` | cuDNN headers | `/usr/include/x86_64-linux-gnu` |
+| `CUDNN_LIBRARY` | cuDNN libraries | `/usr/lib/x86_64-linux-gnu` |
+
+### Custom Paths
+
+If your system has different paths, edit `.venv/bin/activate`:
+
+```bash
+# Example: Custom CUDA path
+export CUDA_HOME="/opt/cuda-12.4"
+export CUDNN_PATH="/opt/cudnn"
+export CUDNN_INCLUDE_DIR="/opt/cudnn/include"
+export CUDNN_LIBRARY="/opt/cudnn/lib"
+```
+
+### Slurm Job Scripts
+
+For batch jobs, source the activate script before running:
+
+```bash
+#!/bin/bash
+#SBATCH --job-name=nemo-train
+#SBATCH --gpus=8
+
+source /path/to/nemo-trainers/.venv/bin/activate
+uv run trainer.py --config configs/grpo_qwen2.5_1.5b_math.yaml
 ```
 
 ## Basic Usage

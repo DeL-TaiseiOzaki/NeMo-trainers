@@ -3,33 +3,37 @@ name = "nemo-trainers"
 version = "0.1.0"
 description = "LLM training framework using NeMo RL, AutoModel, and Megatron-Bridge as submodules"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 dependencies = [
     "pyyaml>=6.0",
     "omegaconf>=2.3.0",
+    # NeMo RL is the primary dependency - it includes most training functionality
+    "nemo-rl",
+    "transformer-engine[pytorch]>=2.8.0",
 ]
 
 [project.optional-dependencies]
 dev = [
     "ruff>=0.14.10",
+    "pytest>=7.0.0",
 ]
 eval = [
     "nemo-evaluator-launcher",
 ]
+# For automodel backend (DTensor-based training)
+automodel = [
+    "nemo-automodel",
+]
+# For megatron backend (Megatron Core-based training)
 megatron = [
+    "megatron-bridge",
     "nvidia-cudnn-cu12>=9.1.0",
 ]
-
-# NeMo Framework tools are included as git submodules:
-#   - nemo-rl/           : Post-training (GRPO, DPO, SFT, RM)
-#   - nemo-automodel/    : Pre-training and SFT with DTensor
-#   - megatron-bridge/   : Pre-training with Megatron Core + checkpoint conversion
-#
-# Setup:
-#   git submodule update --init --recursive
-#
-# Each submodule has its own virtual environment managed by uv.
-# Use ./scripts/train.sh to run training with the appropriate submodule.
+# Install all backends
+all = [
+    "nemo-trainers[automodel]",
+    "nemo-trainers[megatron]",
+]
 
 [build-system]
 requires = ["hatchling"]
@@ -38,14 +42,40 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["nemo-trainers"]
 
+# uv configuration for submodule dependencies
+[tool.uv.sources]
+nemo-rl = { path = "submodules/nemo-rl", editable = true }
+nemo-automodel = { path = "submodules/nemo-automodel", editable = true }
+megatron-bridge = { path = "submodules/megatron-bridge", editable = true }
+
+[tool.uv]
+# Use uv's preview features for workspace support
+preview = true
+# Copy mode for reliability across filesystems
+link-mode = "copy"
+no-build-isolation-package = [
+    "transformer-engine-torch",
+    "transformer-engine",
+    "flash-attn",
+]
+
+# Override to ensure PyPI version is used (matching nemo-rl)
+override-dependencies = [
+    "transformer-engine[pytorch]==2.8.0",
+]
+
+[tool.uv.extra-build-dependencies]
+nemo-trainers = ["hatchling"]
+transformer-engine = [{ requirement = "torch", match-runtime = true }]
+transformer-engine-torch = [{ requirement = "torch", match-runtime = true }]
+
 [tool.ruff]
 line-length = 100
-target-version = "py310"
+target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "N", "W", "UP"]
 ignore = ["E501"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["nemo-trainers"]
-
+known-first-party = ["nemo_trainers"]

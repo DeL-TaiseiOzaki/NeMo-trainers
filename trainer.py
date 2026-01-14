@@ -8,13 +8,13 @@ This script provides a single entry point for all training algorithms:
 - Pretrain (Continued Pre-training)
 
 Usage:
-    uv run trainer.py --config configs/sft_llama3_8b.yaml
-    uv run trainer.py --config configs/grpo_qwen2.5_1.5b_math.yaml
-    uv run trainer.py --config configs/dpo_llama3_8b_helpsteer.yaml
-    uv run trainer.py --config configs/pretrain_llama3_8b.yaml
+    uv run python trainer.py --config configs/sft_llama3_8b.yaml
+    uv run python trainer.py --config configs/grpo_qwen2.5_1.5b_math.yaml
+    uv run python trainer.py --config configs/dpo_llama3_8b_helpsteer.yaml
+    uv run python trainer.py --config configs/pretrain_llama3_8b.yaml
 
     # With overrides
-    uv run trainer.py --config configs/grpo_qwen2.5_1.5b_math.yaml \\
+    uv run python trainer.py --config configs/grpo_qwen2.5_1.5b_math.yaml \\
         grpo.max_steps=50000 \\
         cluster.gpus_per_node=4
 """
@@ -27,8 +27,8 @@ from typing import Any
 
 from omegaconf import OmegaConf
 
-# Import nemo-trainers package (hyphenated name requires importlib)
-nemo_trainers = importlib.import_module("nemo-trainers")
+# Note: nemo-trainers modules are imported lazily in run_training()
+# to avoid loading all algorithms (dpo, grpo, sft, pretrain) at startup
 
 # Register custom resolvers
 OmegaConf.register_new_resolver("mul", lambda a, b: a * b, replace=True)

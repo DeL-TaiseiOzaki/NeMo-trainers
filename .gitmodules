@@ -7,3 +7,15 @@
 [submodule "megatron-bridge"]
 	path = submodules/megatron-bridge
 	url = https://github.com/NVIDIA-NeMo/Megatron-Bridge.git
+[submodule "submodules/nemo-evaluator"]
+	path = submodules/nemo-evaluator
+	url = https://github.com/NVIDIA-NeMo/Evaluator
+[submodule "submodules/nemo-gym"]
+	path = submodules/nemo-gym
+	url = https://github.com/NVIDIA-NeMo/Gym
+[submodule "submodules/nemo-curator"]
+	path = submodules/nemo-curator
+	url = https://github.com/NVIDIA-NeMo/Curator
+[submodule "submodules/nemo-datadesigner"]
+	path = submodules/nemo-datadesigner
+	url = https://github.com/NVIDIA-NeMo/DataDesigner

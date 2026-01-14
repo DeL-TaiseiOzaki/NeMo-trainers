@@ -9,6 +9,7 @@
 | [Configuration](./configuration.md) | YAML configuration reference |
 | [Algorithms](./algorithms.md) | Training algorithms (SFT, GRPO, DPO, Pretrain) |
 | [Backends](./backends.md) | DTensor vs Megatron backends |
+| [Submodules](./submodules.md) | NeMo submodule reference (7 tools) |
 
 ## References
 
