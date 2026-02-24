@@ -1,0 +1,113 @@
+# Data Synthesis Configuration for Math QA (JA-EN)
+# Uses NVIDIA API (build.nvidia.com)
+#
+# Prerequisites:
+#   export NVIDIA_API_KEY="your-api-key"
+#
+# Usage:
+#   uv run synthesizer.py --config configs/synthesis/math_qa_jaen_nvidia.yaml --preview
+#   uv run synthesizer.py --config configs/synthesis/math_qa_jaen_nvidia.yaml
+
+# =============================================================================
+# Model Providers
+# =============================================================================
+# Using default NVIDIA provider (no custom provider needed)
+providers: []
+
+# =============================================================================
+# Model Configurations
+# =============================================================================
+models:
+  - alias: "nvidia-text"
+    model: "nvidia/llama-3.1-nemotron-70b-instruct"
+    provider: "nvidia"
+    inference_parameters:
+      temperature: 0.7
+      top_p: 0.9
+      max_tokens: 2048
+
+  - alias: "nvidia-text-deterministic"
+    model: "nvidia/llama-3.1-nemotron-70b-instruct"
+    provider: "nvidia"
+    inference_parameters:
+      temperature: 0.1
+      top_p: 0.9
+      max_tokens: 2048
+
+# =============================================================================
+# Column Definitions
+# =============================================================================
+columns:
+  # Topic sampler
+  - name: "topic"
+    type: "sampler"
+    sampler_type: "category"
+    values:
+      - "微分積分"
+      - "線形代数"
+      - "確率・統計"
+      - "複素解析"
+      - "微分方程式"
+      - "数論"
+      - "組合せ論"
+      - "位相幾何"
+
+  # Difficulty sampler
+  - name: "difficulty"
+    type: "sampler"
+    sampler_type: "category"
+    values:
+      - "学部1-2年"
+      - "学部3-4年"
+      - "大学院"
+
+  # Generate Japanese question
+  - name: "question_ja"
+    type: "llm_text"
+    model_alias: "nvidia-text"
+    prompt: |
+      あなたは大学数学の教授です。
+      以下の条件で数学の問題を1つ作成してください。
+
+      分野: {{ topic }}
+      難易度: {{ difficulty }}
+
+      要件:
+      - 問題文は日本語で記述
+      - 数式はLaTeX形式で記述
+      - 解答に必要な情報をすべて含める
+      - 問題文のみを出力（解答は含めない）
+
+  # Translate to English
+  - name: "question_en"
+    type: "llm_text"
+    model_alias: "nvidia-text-deterministic"
+    prompt: |
+      Translate the following Japanese math problem to English.
+      Keep all LaTeX mathematical expressions unchanged.
+      Output only the translated problem, nothing else.
+
+      Japanese problem:
+      {{ question_ja }}
+
+  # Generate answer in Japanese
+  - name: "answer_ja"
+    type: "llm_text"
+    model_alias: "nvidia-text"
+    prompt: |
+      以下の数学の問題の解答を作成してください。
+
+      問題:
+      {{ question_ja }}
+
+      要件:
+      - ステップバイステップで解説
+      - 数式はLaTeX形式で記述
+      - 最終的な答えは \boxed{} で囲む
+
+# =============================================================================
+# Generation Settings
+# =============================================================================
+generation:
+  num_records: 1000
+  output_path: "data/synthetic/math_qa_jaen.jsonl"

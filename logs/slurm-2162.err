@@ -1,0 +1,70 @@
+/home/usr_ext_taisei_ozaki_ccoe_toyota/NeMo-trainers/.venv/lib/python3.13/site-packages/torch/cuda/__init__.py:63: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+WARNING:torchao:__init__.py:103: Skipping import of cpp extensions due to incompatible torch version 2.9.0+cu129 for torchao version 0.15.0             Please see https://github.com/pytorch/ao/issues/2919 for more info
+2026-01-20 10:32:26,481	INFO worker.py:1942 -- Started a local Ray instance. View the dashboard at [1m[32mhttp://127.0.0.1:8265 [39m[22m
+Generating train split: 0 examples [00:00, ? examples/s]Generating train split: 11528 examples [00:00, 81031.29 examples/s]Generating train split: 26929 examples [00:00, 99525.68 examples/s]Generating train split: 42108 examples [00:00, 104623.66 examples/s]Generating train split: 57440 examples [00:00, 107470.71 examples/s]Generating train split: 72786 examples [00:00, 107908.52 examples/s]Generating train split: 83784 examples [00:01, 63568.82 examples/s] 
+Map:   0%|          | 0/83784 [00:00<?, ? examples/s]Map:   2%|▏         | 2000/83784 [00:00<00:04, 16573.92 examples/s]Map:   5%|▍         | 4000/83784 [00:00<00:04, 17975.28 examples/s]Map:   7%|▋         | 6000/83784 [00:00<00:04, 18733.97 examples/s]Map:  10%|▉         | 8001/83784 [00:00<00:03, 19137.58 examples/s]Map:  12%|█▏        | 10000/83784 [00:00<00:03, 19351.94 examples/s]Map:  14%|█▍        | 12000/83784 [00:00<00:03, 19486.06 examples/s]Map:  17%|█▋        | 14000/83784 [00:00<00:03, 19568.66 examples/s]Map:  19%|█▉        | 16001/83784 [00:00<00:03, 19685.23 examples/s]Map:  21%|██▏       | 18002/83784 [00:00<00:03, 19722.38 examples/s]Map:  24%|██▍       | 20015/83784 [00:01<00:03, 19845.07 examples/s]Map:  26%|██▋       | 22030/83784 [00:01<00:03, 19934.88 examples/s]Map:  29%|██▊       | 24029/83784 [00:01<00:02, 19949.84 examples/s]Map:  31%|███       | 26026/83784 [00:01<00:02, 19954.25 examples/s]Map:  35%|███▍      | 29018/83784 [00:01<00:02, 19931.21 examples/s]Map:  37%|███▋      | 31027/83784 [00:01<00:02, 19972.03 examples/s]Map:  39%|███▉      | 33031/83784 [00:01<00:02, 19988.68 examples/s]Map:  43%|████▎     | 36001/83784 [00:01<00:02, 19899.30 examples/s]Map:  45%|████▌     | 38046/83784 [00:01<00:02, 20042.45 examples/s]Map:  48%|████▊     | 40079/83784 [00:02<00:02, 20118.63 examples/s]Map:  51%|█████▏    | 43066/83784 [00:02<00:02, 20041.53 examples/s]Map:  54%|█████▍    | 45109/83784 [00:02<00:01, 20140.80 examples/s]Map:  57%|█████▋    | 48117/83784 [00:02<00:01, 20106.21 examples/s]Map:  61%|██████    | 51096/83784 [00:02<00:01, 20019.38 examples/s]Map:  65%|██████▍   | 54101/83784 [00:02<00:01, 20020.28 examples/s]Map:  67%|██████▋   | 56154/83784 [00:02<00:01, 20139.67 examples/s]Map:  69%|██████▉   | 58202/83784 [00:02<00:01, 20224.92 examples/s]Map:  73%|███████▎  | 61254/83784 [00:03<00:01, 20265.94 examples/s]Map:  77%|███████▋  | 64267/83784 [00:03<00:00, 20192.65 examples/s]Map:  79%|███████▉  | 66314/83784 [00:03<00:00, 20257.57 examples/s]Map:  83%|████████▎ | 69330/83784 [00:03<00:00, 20202.81 examples/s]Map:  85%|████████▌ | 71363/83784 [00:03<00:00, 20231.99 examples/s]Map:  89%|████████▉ | 74381/83784 [00:03<00:00, 20190.24 examples/s]Map:  92%|█████████▏| 77355/83784 [00:03<00:00, 20067.64 examples/s]Map:  96%|█████████▌| 80321/83784 [00:04<00:00, 19971.48 examples/s]Map:  98%|█████████▊| 82362/83784 [00:04<00:00, 20072.93 examples/s]Map: 100%|██████████| 83784/83784 [00:04<00:00, 16795.59 examples/s]
+wandb: W&B API key is configured. Use `wandb login --relogin` to force relogin
+wandb: ERROR Error uploading run: returned error 401: {"data":{"upsertBucket":null},"errors":[{"message":"user is not logged in","path":["upsertBucket"],"extensions":{"code":"PERMISSION_ERROR"}}]}
+Traceback (most recent call last):
+  File "/home/usr_ext_taisei_ozaki_ccoe_toyota/NeMo-trainers/trainer.py", line 186, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/home/usr_ext_taisei_ozaki_ccoe_toyota/NeMo-trainers/trainer.py", line 173, in main
+    run_training(algorithm, config)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/home/usr_ext_taisei_ozaki_ccoe_toyota/NeMo-trainers/trainer.py", line 135, in run_training
+    sft_module.run_sft(config)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/home/usr_ext_taisei_ozaki_ccoe_toyota/NeMo-trainers/nemo-trainers/sft.py", line 176, in run_sft
+    ) = setup(config, tokenizer, dataset, val_dataset)
+        ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/usr_ext_taisei_ozaki_ccoe_toyota/NeMo-trainers/submodules/nemo-rl/nemo_rl/algorithms/sft.py", line 122, in setup
+    logger = Logger(logger_config)
+  File "/home/usr_ext_taisei_ozaki_ccoe_toyota/NeMo-trainers/submodules/nemo-rl/nemo_rl/utils/logger.py", line 843, in __init__
+    self.wandb_logger = WandbLogger(cfg["wandb"], log_dir=wandb_log_dir)
+                        ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/usr_ext_taisei_ozaki_ccoe_toyota/NeMo-trainers/submodules/nemo-rl/nemo_rl/utils/logger.py", line 188, in __init__
+    self.run = wandb.init(**cfg, dir=log_dir)
+               ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/home/usr_ext_taisei_ozaki_ccoe_toyota/NeMo-trainers/.venv/lib/python3.13/site-packages/wandb/sdk/wandb_init.py", line 1594, in init
+    get_sentry().reraise(e)
+    ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/home/usr_ext_taisei_ozaki_ccoe_toyota/NeMo-trainers/.venv/lib/python3.13/site-packages/wandb/analytics/sentry.py", line 190, in reraise
+    raise exc.with_traceback(tb)
+  File "/home/usr_ext_taisei_ozaki_ccoe_toyota/NeMo-trainers/.venv/lib/python3.13/site-packages/wandb/sdk/wandb_init.py", line 1577, in init
+    run = wi.init(run_settings, run_config, run_printer)
+  File "/home/usr_ext_taisei_ozaki_ccoe_toyota/NeMo-trainers/.venv/lib/python3.13/site-packages/wandb/sdk/wandb_init.py", line 1030, in init
+    raise error
+wandb.errors.errors.CommError: Error uploading run: returned error 401: {"data":{"upsertBucket":null},"errors":[{"message":"user is not logged in","path":["upsertBucket"],"extensions":{"code":"PERMISSION_ERROR"}}]}
+Traceback (most recent call last):
+  File "/home/usr_ext_taisei_ozaki_ccoe_toyota/NeMo-trainers/trainer.py", line 186, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/home/usr_ext_taisei_ozaki_ccoe_toyota/NeMo-trainers/trainer.py", line 173, in main
+    run_training(algorithm, config)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/home/usr_ext_taisei_ozaki_ccoe_toyota/NeMo-trainers/trainer.py", line 135, in run_training
+    sft_module.run_sft(config)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/home/usr_ext_taisei_ozaki_ccoe_toyota/NeMo-trainers/nemo-trainers/sft.py", line 176, in run_sft
+    ) = setup(config, tokenizer, dataset, val_dataset)
+        ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/usr_ext_taisei_ozaki_ccoe_toyota/NeMo-trainers/submodules/nemo-rl/nemo_rl/algorithms/sft.py", line 122, in setup
+    logger = Logger(logger_config)
+  File "/home/usr_ext_taisei_ozaki_ccoe_toyota/NeMo-trainers/submodules/nemo-rl/nemo_rl/utils/logger.py", line 843, in __init__
+    self.wandb_logger = WandbLogger(cfg["wandb"], log_dir=wandb_log_dir)
+                        ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/usr_ext_taisei_ozaki_ccoe_toyota/NeMo-trainers/submodules/nemo-rl/nemo_rl/utils/logger.py", line 188, in __init__
+    self.run = wandb.init(**cfg, dir=log_dir)
+               ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/home/usr_ext_taisei_ozaki_ccoe_toyota/NeMo-trainers/.venv/lib/python3.13/site-packages/wandb/sdk/wandb_init.py", line 1594, in init
+    get_sentry().reraise(e)
+    ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/home/usr_ext_taisei_ozaki_ccoe_toyota/NeMo-trainers/.venv/lib/python3.13/site-packages/wandb/analytics/sentry.py", line 190, in reraise
+    raise exc.with_traceback(tb)
+  File "/home/usr_ext_taisei_ozaki_ccoe_toyota/NeMo-trainers/.venv/lib/python3.13/site-packages/wandb/sdk/wandb_init.py", line 1577, in init
+    run = wi.init(run_settings, run_config, run_printer)
+  File "/home/usr_ext_taisei_ozaki_ccoe_toyota/NeMo-trainers/.venv/lib/python3.13/site-packages/wandb/sdk/wandb_init.py", line 1030, in init
+    raise error
+wandb.errors.errors.CommError: Error uploading run: returned error 401: {"data":{"upsertBucket":null},"errors":[{"message":"user is not logged in","path":["upsertBucket"],"extensions":{"code":"PERMISSION_ERROR"}}]}

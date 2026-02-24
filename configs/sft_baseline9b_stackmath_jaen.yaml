@@ -1,0 +1,134 @@
+# SFT training configuration for Japanese-English Math Translation
+# Model: Qwen3-8B
+# Dataset: StackMath Translation JA→EN (83,784 samples)
+#
+# Usage:
+#   uv run trainer.py --config configs/sft_baseline9b_stackmath_jaen.yaml
+
+# Algorithm identifier
+algorithm: sft
+
+# Backend: dtensor (FSDP2) or megatron (Megatron-Core)
+backend: dtensor
+
+# SFT Algorithm Configuration
+sft:
+  max_num_epochs: 3
+  max_num_steps: 50000
+  val_period: 1000
+  val_batches: 16
+  val_global_batch_size: 32
+  val_micro_batch_size: 1
+  val_at_start: true
+  seed: 42
+
+# Checkpointing
+checkpointing:
+  enabled: true
+  checkpoint_dir: "outputs/checkpoints/sft_baseline9b_stackmath_jaen"
+  metric_name: "val:val_loss"
+  higher_is_better: false
+  keep_top_k: 3
+  save_period: 2000
+
+# Policy (Model) Configuration
+policy:
+  # Model: Qwen3-8B for Japanese-English bilingual capability
+  model_name: "Qwen/Qwen3-8B"
+  tokenizer:
+    name: ${policy.model_name}
+  train_global_batch_size: 64
+  train_micro_batch_size: 1
+  max_total_sequence_length: 4096
+  precision: "bfloat16"
+  max_grad_norm: 1.0
+
+  # DTensor configuration (PyTorch native distributed)
+  dtensor_cfg:
+    _v2: true
+    enabled: true
+    cpu_offload: false
+    sequence_parallel: false
+    activation_checkpointing: true
+    tensor_parallel_size: 1
+    context_parallel_size: 1
+
+    # LoRA Configuration (enabled for efficient fine-tuning)
+    lora_cfg:
+      enabled: true
+      target_modules: []
+      exclude_modules: []
+      match_all_linear: true
+      dim: 16
+      alpha: 32
+      dropout: 0.05
+
+  # Sequence packing for better throughput
+  sequence_packing:
+    enabled: true
+    train_mb_tokens: ${mul:${policy.max_total_sequence_length}, ${policy.train_micro_batch_size}}
+    algorithm: "modified_first_fit_decreasing"
+    sequence_length_round: 64
+
+  # Megatron configuration (disabled)
+  megatron_cfg:
+    enabled: false
+
+  # Optimizer
+  optimizer:
+    name: "torch.optim.AdamW"
+    kwargs:
+      lr: 2.0e-5
+      weight_decay: 0.01
+      betas: [0.9, 0.999]
+      eps: 1e-8
+      foreach: false
+      fused: false
+
+  # Learning rate scheduler
+  scheduler:
+    - name: "torch.optim.lr_scheduler.LinearLR"
+      kwargs:
+        start_factor: 0.1
+        end_factor: 1.0
+        total_iters: 100
+    - name: "torch.optim.lr_scheduler.CosineAnnealingLR"
+      kwargs:
+        T_max: 49900
+        eta_min: 1.0e-6
+    - milestones: [100]
+
+# Data configuration
+data:
+  max_input_seq_length: ${policy.max_total_sequence_length}
+  add_bos: true
+  add_eos: true
+  add_generation_prompt: false
+  shuffle: true
+  num_workers: 4
+  # Dataset: StackMath Translation (JA → EN)
+  # 83,784 samples of math content translation
+  # OpenAI format dataset configuration
+  dataset_name: "openai_format"
+  train_data_path: "data/datasets/stackmathtranslationjaenllmjp/train.jsonl"
+  val_data_path: "data/datasets/stackmathtranslationjaenllmjp/train.jsonl"
+  chat_key: "messages"
+  system_key: null
+  system_prompt: null
+  tool_key: "tools"
+  use_preserving_dataset: false
+
+# Logger configuration
+logger:
+  log_dir: "outputs/logs"
+  wandb_enabled: false
+  tensorboard_enabled: false
+  monitor_gpus: true
+  wandb:
+    project: "nemo-trainers"
+    name: "sft-qwen3-8b-stackmath-jaen"
+
+# Cluster configuration
+cluster:
+  gpus_per_node: 8
+  num_nodes: 1

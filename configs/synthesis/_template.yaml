@@ -1,0 +1,466 @@
+# =============================================================================
+# NeMo Data Synthesizer - Configuration Template
+# =============================================================================
+# This template documents ALL configurable options for data synthesis.
+# Copy this file and modify for your use case.
+#
+# Usage:
+#   uv run synthesizer.py --config configs/synthesis/your_config.yaml
+#   uv run synthesizer.py --config configs/synthesis/your_config.yaml --preview
+# =============================================================================
+
+# =============================================================================
+# 1. METADATA - Project information and tagging
+# =============================================================================
+metadata:
+  name: "my-synthesis-project"           # Project identifier
+  version: "1.0.0"                        # Config version
+  description: "Synthetic data generation for XYZ task"
+  tags:
+    - "math"
+    - "translation"
+    - "qa"
+  author: "your-name"
+  created_at: "2025-01-20"
+
+# =============================================================================
+# 2. PROVIDERS - LLM service providers
+# =============================================================================
+# Define connections to LLM APIs (vLLM local, NVIDIA, OpenAI, custom)
+providers:
+  # vLLM local server
+  - name: "vllm-local"
+    endpoint: "http://localhost:8000/v1"
+    provider_type: "openai"              # OpenAI-compatible API
+    api_key: "dummy"                     # vLLM doesn't require auth
+
+  # NVIDIA API (build.nvidia.com)
+  # - name: "nvidia"
+  #   endpoint: "https://integrate.api.nvidia.com/v1"
+  #   provider_type: "openai"
+  #   api_key: "NVIDIA_API_KEY"          # Environment variable name
+
+  # OpenAI
+  # - name: "openai"
+  #   endpoint: "https://api.openai.com/v1"
+  #   provider_type: "openai"
+  #   api_key: "OPENAI_API_KEY"
+
+  # Custom/Self-hosted
+  # - name: "custom-server"
+  #   endpoint: "http://my-server:8080/v1"
+  #   provider_type: "openai"
+  #   api_key: "MY_API_KEY"
+  #   extra_body:                        # Additional request parameters
+  #     custom_param: "value"
+
+# =============================================================================
+# 3. MODELS - Model configurations with inference parameters
+# =============================================================================
+models:
+  # Text generation model (creative)
+  - alias: "text-creative"
+    model: "Qwen/Qwen3-8B"
+    provider: "vllm-local"
+    inference_parameters:
+      temperature: 0.8                   # Higher = more creative
+      top_p: 0.95
+      top_k: 50                          # Optional: top-k sampling
+      max_tokens: 2048
+      # frequency_penalty: 0.0           # Penalize repeated tokens
+      # presence_penalty: 0.0            # Penalize already-used tokens
+      # stop: ["\n\n", "###"]            # Stop sequences
+
+  # Text generation model (deterministic)
+  - alias: "text-deterministic"
+    model: "Qwen/Qwen3-8B"
+    provider: "vllm-local"
+    inference_parameters:
+      temperature: 0.1                   # Lower = more deterministic
+      top_p: 0.9
+      max_tokens: 2048
+
+  # Code generation model
+  - alias: "code-gen"
+    model: "Qwen/Qwen3-8B"
+    provider: "vllm-local"
+    inference_parameters:
+      temperature: 0.2
+      top_p: 0.95
+      max_tokens: 4096
+
+  # Embedding model (for similarity/clustering)
+  # - alias: "embedder"
+  #   model: "nvidia/nv-embedqa-e5-v5"
+  #   provider: "nvidia"
+  #   inference_parameters:
+  #     type: "embedding"                # Embedding inference type
+
+# =============================================================================
+# 4. SEED DATA - Input datasets to bootstrap generation
+# =============================================================================
+seed_data:
+  # Load from local file
+  - name: "source_questions"
+    type: "local"
+    path: "data/seed/questions.jsonl"
+    format: "jsonl"                      # jsonl, csv, parquet
+    columns:                             # Columns to use (optional, all if not specified)
+      - "question"
+      - "category"
+    sample_size: 1000                    # Random sample (optional)
+    shuffle: true
+
+  # Load from HuggingFace
+  # - name: "hf_dataset"
+  #   type: "huggingface"
+  #   dataset_name: "nvidia/OpenMathInstruct-2"
+  #   split: "train"
+  #   columns: ["problem", "solution"]
+  #   sample_size: 5000
+
+# =============================================================================
+# 5. COLUMNS - Data field definitions
+# =============================================================================
+columns:
+  # ---------------------------------------------------------------------------
+  # 5.1 SAMPLER COLUMNS - Statistical/deterministic sampling
+  # ---------------------------------------------------------------------------
+
+  # Category sampler (weighted random selection)
+  - name: "topic"
+    type: "sampler"
+    sampler_type: "category"
+    values:
+      - "微分積分"
+      - "線形代数"
+      - "確率・統計"
+    weights: [0.4, 0.3, 0.3]             # Optional: probability weights
+    # conditional:                        # Optional: conditional sampling
+    #   column: "difficulty"
+    #   conditions:
+    #     "easy": { weights: [0.6, 0.3, 0.1] }
+    #     "hard": { weights: [0.2, 0.3, 0.5] }
+
+  # Subcategory sampler (hierarchical)
+  # - name: "subtopic"
+  #   type: "sampler"
+  #   sampler_type: "subcategory"
+  #   hierarchy:
+  #     "微分積分": ["極限", "微分", "積分", "微分方程式"]
+  #     "線形代数": ["行列", "ベクトル", "固有値"]
+  #   parent_column: "topic"
+
+  # Uniform sampler (random numbers)
+  # - name: "num_steps"
+  #   type: "sampler"
+  #   sampler_type: "uniform"
+  #   min_value: 3
+  #   max_value: 10
+  #   dtype: "int"                        # int or float
+
+  # Gaussian sampler (normal distribution)
+  # - name: "score"
+  #   type: "sampler"
+  #   sampler_type: "gaussian"
+  #   mean: 75.0
+  #   std: 10.0
+  #   min_value: 0                        # Optional: clipping
+  #   max_value: 100
+
+  # Bernoulli sampler (binary outcomes)
+  # - name: "is_advanced"
+  #   type: "sampler"
+  #   sampler_type: "bernoulli"
+  #   probability: 0.3
+
+  # Poisson sampler (count data)
+  # - name: "num_examples"
+  #   type: "sampler"
+  #   sampler_type: "poisson"
+  #   lambda: 3.0
+
+  # DateTime sampler
+  # - name: "created_at"
+  #   type: "sampler"
+  #   sampler_type: "datetime"
+  #   start: "2024-01-01"
+  #   end: "2024-12-31"
+  #   format: "%Y-%m-%d"
+
+  # UUID sampler
+  # - name: "record_id"
+  #   type: "sampler"
+  #   sampler_type: "uuid"
+
+  # Person sampler (synthetic PII)
+  # - name: "student"
+  #   type: "sampler"
+  #   sampler_type: "person"
+  #   locale: "ja_JP"
+  #   age_range: [18, 25]
+  #   sex: null                           # null = both, "Male" or "Female"
+  #   with_synthetic_personas: true       # Include personality profiles
+
+  # Person from Faker (simpler, less realistic)
+  # - name: "customer"
+  #   type: "sampler"
+  #   sampler_type: "person_from_faker"
+  #   locale: "en_US"
+  #   age_range: [25, 65]
+
+  # ---------------------------------------------------------------------------
+  # 5.2 LLM TEXT COLUMNS - Natural language generation
+  # ---------------------------------------------------------------------------
+  - name: "question_ja"
+    type: "llm_text"
+    model_alias: "text-creative"
+    prompt: |
+      あなたは大学数学の教授です。
+      以下の条件で数学の問題を1つ作成してください。
+
+      分野: {{ topic }}
+
+      要件:
+      - 問題文は日本語で記述
+      - 数式はLaTeX形式で記述
+      - 問題文のみを出力
+    # system_prompt: "You are a math professor."  # Optional system prompt
+    # drop: false                          # Exclude from final output
+    # enable_reasoning_trace: false        # Capture chain-of-thought
+
+  - name: "question_en"
+    type: "llm_text"
+    model_alias: "text-deterministic"
+    prompt: |
+      Translate the following Japanese math problem to English.
+      Keep all LaTeX mathematical expressions unchanged.
+
+      {{ question_ja }}
+
+  # ---------------------------------------------------------------------------
+  # 5.3 LLM CODE COLUMNS - Code generation
+  # ---------------------------------------------------------------------------
+  # - name: "solution_code"
+  #   type: "llm_code"
+  #   model_alias: "code-gen"
+  #   code_lang: "python"                  # python, sql, javascript, etc.
+  #   prompt: |
+  #     Write a Python function to solve this math problem:
+  #     {{ question_en }}
+  #   # sql_dialect: "postgres"            # For SQL: postgres, mysql, sqlite, etc.
+
+  # ---------------------------------------------------------------------------
+  # 5.4 LLM STRUCTURED COLUMNS - JSON with schema enforcement
+  # ---------------------------------------------------------------------------
+  # - name: "metadata"
+  #   type: "llm_structured"
+  #   model_alias: "text-deterministic"
+  #   prompt: |
+  #     Analyze this math problem and extract metadata:
+  #     {{ question_ja }}
+  #   schema:
+  #     type: "object"
+  #     properties:
+  #       difficulty:
+  #         type: "string"
+  #         enum: ["easy", "medium", "hard"]
+  #       concepts:
+  #         type: "array"
+  #         items:
+  #           type: "string"
+  #       estimated_time_minutes:
+  #         type: "integer"
+  #         minimum: 1
+  #         maximum: 60
+  #     required: ["difficulty", "concepts"]
+
+  # ---------------------------------------------------------------------------
+  # 5.5 LLM JUDGE COLUMNS - Quality scoring
+  # ---------------------------------------------------------------------------
+  # - name: "quality_score"
+  #   type: "llm_judge"
+  #   model_alias: "text-deterministic"
+  #   target_columns: ["question_ja", "question_en"]
+  #   rubrics:
+  #     - name: "clarity"
+  #       description: "Is the problem statement clear and unambiguous?"
+  #       scores:
+  #         1: "Unclear, confusing"
+  #         2: "Somewhat clear"
+  #         3: "Clear"
+  #         4: "Very clear"
+  #         5: "Perfectly clear"
+  #     - name: "correctness"
+  #       description: "Is the translation mathematically accurate?"
+  #       scores:
+  #         1: "Major errors"
+  #         3: "Minor errors"
+  #         5: "No errors"
+
+  # ---------------------------------------------------------------------------
+  # 5.6 EMBEDDING COLUMNS - Vector representations
+  # ---------------------------------------------------------------------------
+  # - name: "question_embedding"
+  #   type: "embedding"
+  #   model_alias: "embedder"
+  #   target_column: "question_en"
+
+  # ---------------------------------------------------------------------------
+  # 5.7 EXPRESSION COLUMNS - Jinja2 transformations (no LLM)
+  # ---------------------------------------------------------------------------
+  # - name: "full_prompt"
+  #   type: "expression"
+  #   template: |
+  #     [Topic: {{ topic }}]
+  #     Question: {{ question_ja }}
+
+  # - name: "word_count"
+  #   type: "expression"
+  #   template: "{{ question_ja | wordcount }}"
+
+  # ---------------------------------------------------------------------------
+  # 5.8 SEED DATASET COLUMNS - Reference existing data
+  # ---------------------------------------------------------------------------
+  # - name: "reference_question"
+  #   type: "seed"
+  #   seed_name: "source_questions"       # Reference to seed_data entry
+  #   column: "question"
+
+# =============================================================================
+# 6. VALIDATORS - Quality assurance
+# =============================================================================
+validators:
+  # Code validation (Python)
+  # - name: "python_lint"
+  #   type: "code"
+  #   target_columns: ["solution_code"]
+  #   code_lang: "python"
+  #   batch_size: 10
+
+  # Code validation (SQL)
+  # - name: "sql_lint"
+  #   type: "code"
+  #   target_columns: ["query"]
+  #   code_lang: "sql_postgres"
+
+  # Local callable validation (custom Python function)
+  # - name: "custom_check"
+  #   type: "local_callable"
+  #   target_columns: ["question_ja"]
+  #   function: "validators.check_latex_syntax"  # Module.function path
+  #   batch_size: 50
+
+  # Remote validation (external service)
+  # - name: "external_check"
+  #   type: "remote"
+  #   target_columns: ["question_en"]
+  #   endpoint_url: "http://validator-service:8080/validate"
+  #   timeout: 30.0
+  #   max_retries: 3
+  #   retry_backoff: 2.0
+  #   max_parallel_requests: 4
+  #   batch_size: 5
+
+# =============================================================================
+# 7. PROCESSORS - Post-processing transformations
+# =============================================================================
+processors:
+  # Drop intermediate columns
+  # - name: "cleanup"
+  #   type: "drop_columns"
+  #   column_names: ["intermediate_calc", "debug_info"]
+
+  # Transform schema for training format
+  - name: "chat_format"
+    type: "schema_transform"
+    template:
+      messages:
+        - role: "system"
+          content: "以下は、タスクを説明する指示と、文脈のある入力の組み合わせです。要求を適切に満たす応答を書きなさい。"
+        - role: "user"
+          content: "以下の日本語テキストを英語に翻訳してください。\n\n{{ question_ja }}"
+        - role: "assistant"
+          content: "{{ question_en }}"
+      meta:
+        topic: "{{ topic }}"
+
+# =============================================================================
+# 8. GENERATION - Output settings
+# =============================================================================
+generation:
+  num_records: 1000                       # Total records to generate
+  output_path: "data/synthetic/output.jsonl"
+  output_format: "jsonl"                  # jsonl, parquet, csv
+
+  # Batching
+  batch_size: 100                         # Records per batch
+  save_intermediate: true                 # Save after each batch
+  intermediate_path: "data/synthetic/intermediate/"
+
+  # Filtering
+  filter:
+    # Keep only valid records
+    # - column: "python_lint.is_valid"
+    #   value: true
+    # Keep high quality
+    # - column: "quality_score.clarity"
+    #   min_value: 3
+
+  # Deduplication
+  deduplicate:
+    enabled: false
+    columns: ["question_ja"]              # Columns to check for duplicates
+    similarity_threshold: 0.95            # For embedding-based dedup
+
+# =============================================================================
+# 9. EXECUTION - Runtime settings
+# =============================================================================
+execution:
+  # Parallelism
+  max_workers: 4                          # Parallel generation workers
+  llm_concurrency: 8                      # Concurrent LLM requests
+
+  # Retry logic
+  max_retries: 3
+  retry_backoff: 2.0                      # Exponential backoff factor
+  retry_on_errors:
+    - "rate_limit"
+    - "timeout"
+    - "server_error"
+
+  # Timeouts
+  request_timeout: 60.0                   # Per-request timeout (seconds)
+  batch_timeout: 600.0                    # Per-batch timeout (seconds)
+
+  # Memory management
+  gc_after_batches: 10                    # Force GC every N batches
+
+# =============================================================================
+# 10. LOGGING - Monitoring and debugging
+# =============================================================================
+logging:
+  level: "INFO"                           # DEBUG, INFO, WARNING, ERROR
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+
+  # File logging
+  log_file: "logs/synthesis.log"
+  rotate_logs: true
+  max_log_size_mb: 100
+
+  # Progress tracking
+  show_progress_bar: true
+  log_every_n_records: 100
+
+  # Metrics
+  track_metrics: true
+  metrics_path: "logs/synthesis_metrics.json"
+
+# =============================================================================
+# 11. REPRODUCIBILITY - Seeds and versioning
+# =============================================================================
+reproducibility:
+  seed: 42                                # Global random seed
+  deterministic: false                    # Force deterministic operations
+  save_config_snapshot: true              # Save config with output
+  config_snapshot_path: "data/synthetic/config_snapshot.yaml"

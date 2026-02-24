@@ -1,0 +1,123 @@
+=== Environment ===
+Date: Tue Jan 20 11:17:50 UTC 2026
+Host: megatpa-a3meganodeset-4
+CUDA_HOME: /usr/local/cuda-12.8
+Python: /home/usr_ext_taisei_ozaki_ccoe_toyota/NeMo-trainers/.venv/bin/python
+name, memory.total [MiB]
+NVIDIA H100 80GB HBM3, 81559 MiB
+NVIDIA H100 80GB HBM3, 81559 MiB
+NVIDIA H100 80GB HBM3, 81559 MiB
+NVIDIA H100 80GB HBM3, 81559 MiB
+NVIDIA H100 80GB HBM3, 81559 MiB
+NVIDIA H100 80GB HBM3, 81559 MiB
+NVIDIA H100 80GB HBM3, 81559 MiB
+NVIDIA H100 80GB HBM3, 81559 MiB
+
+=== Starting training ===
+Config: configs/sft_baseline9b_stackmath_jaen.yaml
+
+
+============================================================
+🚀 NeMo Trainers
+============================================================
+📄 Loaded configuration from: configs/sft_baseline9b_stackmath_jaen.yaml
+
+🔍 Detected algorithm: SFT
+
+============================================================
+Algorithm: SFT
+============================================================
+
+============================================================
+Starting SFT Training
+============================================================
+Backend: DTensor (FSDP2)
+
+Final config:
+{'algorithm': 'sft',
+ 'backend': 'dtensor',
+ 'checkpointing': {'checkpoint_dir': 'outputs/checkpoints/sft_baseline9b_stackmath_jaen',
+                   'enabled': True,
+                   'higher_is_better': False,
+                   'keep_top_k': 3,
+                   'metric_name': 'val:val_loss',
+                   'save_period': 2000},
+ 'cluster': {'gpus_per_node': 8, 'num_nodes': 1},
+ 'data': {'add_bos': True,
+          'add_eos': True,
+          'add_generation_prompt': False,
+          'chat_key': 'messages',
+          'dataset_name': 'openai_format',
+          'max_input_seq_length': 4096,
+          'num_workers': 4,
+          'shuffle': True,
+          'system_key': None,
+          'system_prompt': None,
+          'tool_key': 'tools',
+          'train_data_path': 'data/datasets/stackmathtranslationjaenllmjp/train.jsonl',
+          'use_preserving_dataset': False,
+          'val_data_path': 'data/datasets/stackmathtranslationjaenllmjp/train.jsonl'},
+ 'logger': {'log_dir': 'outputs/logs',
+            'monitor_gpus': True,
+            'tensorboard_enabled': False,
+            'wandb': {'name': 'sft-qwen3-8b-stackmath-jaen',
+                      'project': 'nemo-trainers'},
+            'wandb_enabled': False},
+ 'policy': {'dtensor_cfg': {'_v2': True,
+                            'activation_checkpointing': True,
+                            'context_parallel_size': 1,
+                            'cpu_offload': False,
+                            'enabled': True,
+                            'lora_cfg': {'alpha': 32,
+                                         'dim': 16,
+                                         'dropout': 0.05,
+                                         'enabled': True,
+                                         'exclude_modules': [],
+                                         'match_all_linear': True,
+                                         'target_modules': []},
+                            'sequence_parallel': False,
+                            'tensor_parallel_size': 1},
+            'max_grad_norm': 1.0,
+            'max_total_sequence_length': 4096,
+            'megatron_cfg': {'enabled': False},
+            'model_name': 'Qwen/Qwen3-8B',
+            'optimizer': {'kwargs': {'betas': [0.9, 0.999],
+                                     'eps': 1e-08,
+                                     'foreach': False,
+                                     'fused': False,
+                                     'lr': 2e-05,
+                                     'weight_decay': 0.01},
+                          'name': 'torch.optim.AdamW'},
+            'precision': 'bfloat16',
+            'scheduler': [{'kwargs': {'end_factor': 1.0,
+                                      'start_factor': 0.1,
+                                      'total_iters': 100},
+                           'name': 'torch.optim.lr_scheduler.LinearLR'},
+                          {'kwargs': {'T_max': 49900, 'eta_min': 1e-06},
+                           'name': 'torch.optim.lr_scheduler.CosineAnnealingLR'},
+                          {'milestones': [100]}],
+            'sequence_packing': {'algorithm': 'modified_first_fit_decreasing',
+                                 'enabled': True,
+                                 'sequence_length_round': 64,
+                                 'train_mb_tokens': 4096},
+            'tokenizer': {'name': 'Qwen/Qwen3-8B'},
+            'train_global_batch_size': 64,
+            'train_micro_batch_size': 1},
+ 'sft': {'max_num_epochs': 3,
+         'max_num_steps': 50000,
+         'seed': 42,
+         'val_at_start': True,
+         'val_batches': 16,
+         'val_global_batch_size': 32,
+         'val_micro_batch_size': 1,
+         'val_period': 1000}}
+
+📊 Log directory: outputs/logs/exp_004
+📊 Checkpoint directory: outputs/checkpoints/sft_baseline9b_stackmath_jaen
+No chat template provided, using tokenizer's default
+
+▶ Setting up SFT data...
+Loaded dataset using standard approach (train: 83784, val: 83784)
+  ✓ Training: 83784 samples, Validation: 83784 samples
+
+❌ Training failed: 'swanlab_enabled'

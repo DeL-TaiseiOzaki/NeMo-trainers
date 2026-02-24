@@ -6,7 +6,6 @@
 #SBATCH --output=logs/slurm-%j.out
 #SBATCH --error=logs/slurm-%j.err
 #SBATCH --partition=a3megatpa
-#SBATCH --nodelist=megatpa-a3meganodeset-1
 
 set -euo pipefail
 

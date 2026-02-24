@@ -1,0 +1,28 @@
+/home/usr_ext_taisei_ozaki_ccoe_toyota/NeMo-trainers/.venv/lib/python3.13/site-packages/torch/cuda/__init__.py:63: FutureWarning: The pynvml package is deprecated. Please install nvidia-ml-py instead. If you did not install pynvml directly, please report this to the maintainers of the package that installed pynvml for you.
+  import pynvml  # type: ignore[import]
+WARNING:torchao:__init__.py:103: Skipping import of cpp extensions due to incompatible torch version 2.9.0+cu129 for torchao version 0.15.0             Please see https://github.com/pytorch/ao/issues/2919 for more info
+2026-01-20 11:18:16,489	INFO worker.py:1942 -- Started a local Ray instance. View the dashboard at [1m[32mhttp://127.0.0.1:8265 [39m[22m
+Traceback (most recent call last):
+  File "/home/usr_ext_taisei_ozaki_ccoe_toyota/NeMo-trainers/trainer.py", line 186, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/home/usr_ext_taisei_ozaki_ccoe_toyota/NeMo-trainers/trainer.py", line 173, in main
+    run_training(algorithm, config)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/home/usr_ext_taisei_ozaki_ccoe_toyota/NeMo-trainers/trainer.py", line 135, in run_training
+    sft_module.run_sft(config)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/home/usr_ext_taisei_ozaki_ccoe_toyota/NeMo-trainers/nemo-trainers/sft.py", line 176, in run_sft
+    ) = setup(config, tokenizer, dataset, val_dataset)
+        ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/usr_ext_taisei_ozaki_ccoe_toyota/NeMo-trainers/submodules/nemo-rl/nemo_rl/algorithms/sft.py", line 122, in setup
+    logger = Logger(logger_config)
+  File "/home/usr_ext_taisei_ozaki_ccoe_toyota/NeMo-trainers/submodules/nemo-rl/nemo_rl/utils/logger.py", line 846, in __init__
+    if cfg["swanlab_enabled"]:
+       ~~~^^^^^^^^^^^^^^^^^^^
+KeyError: 'swanlab_enabled'
+Exception ignored in: <function Logger.__del__ at 0x81e6616e160>
+Traceback (most recent call last):
+  File "/home/usr_ext_taisei_ozaki_ccoe_toyota/NeMo-trainers/submodules/nemo-rl/nemo_rl/utils/logger.py", line 1138, in __del__
+    if self.gpu_monitor:
+AttributeError: 'Logger' object has no attribute 'gpu_monitor'
